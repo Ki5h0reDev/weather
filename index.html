@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Weather | Premium Forecast</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Premium Icons (Remix Icon) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="theme-light weather-default">
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="brand">
+                <i class="ri-cloud-windy-line"></i>
+                <span>Aura</span>
+            </div>
+            <div class="nav-actions">
+                <button class="icon-btn" id="locationBtn" title="Current Location">
+                    <i class="ri-map-pin-2-fill"></i>
+                </button>
+                <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">
+                    <i class="ri-moon-fill"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Header -->
+            <header class="search-header">
+                <div class="search-bar glass-panel">
+                    <i class="ri-search-2-line"></i>
+                    <input type="text" id="searchInput"
+                        placeholder="Search for cities, countries... (e.g. Paris, Tokyo)">
+                    <ul class="search-suggestions hidden" id="searchSuggestions">
+                        <!-- Suggestions will be injected here via JS -->
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Loading Spinner -->
+            <div id="loader" class="loader-container hidden">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message glass-panel hidden">
+                <i class="ri-error-warning-line"></i>
+                <span id="errorText">City not found. Please try again.</span>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="dashboard hidden">
+                <!-- Left Column: Current Weather Hero Card -->
+                <div class="current-weather-section">
+                    <div class="current-weather-card glass-panel main-glass">
+                        <div class="card-header">
+                            <div>
+                                <h1 id="cityName">--</h1>
+                                <p id="currentDate">--</p>
+                            </div>
+                            <div class="weather-suggestion" id="weatherSuggestion">
+                                <!-- Dynamic suggestion -->
+                                <i class="ri-cloud-line"></i> Fetching...
+                            </div>
+                        </div>
+
+                        <div class="weather-main">
+                            <div class="temp-wrapper">
+                                <h2 id="mainTemp">--</h2>
+                                <div class="temp-units">
+                                    <span class="active" id="celsiusBtn">°C</span> | <span id="fahrenheitBtn">°F</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon-wrapper">
+                                <img id="weatherIconMain" src="" alt="Weather Icon" style="display:none;">
+                                <p id="weatherDescription">--</p>
+                            </div>
+                        </div>
+
+                        <div class="weather-details-grid">
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="ri-temp-hot-line"></i></div>
+                                <div class="detail-info">
+                                    <span class="label">Feels Like</span>
+                                    <span class="value" id="feelsLike">--</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="ri-drop-line"></i></div>
+                                <div class="detail-info">
+                                    <span class="label">Humidity</span>
+                                    <span class="value" id="humidity">--</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="ri-windy-line"></i></div>
+                                <div class="detail-info">
+                                    <span class="label">Wind Speed</span>
+                                    <span class="value" id="windSpeed">--</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-icon"><i class="ri-speed-up-line"></i></div>
+                                <div class="detail-info">
+                                    <span class="label">Pressure</span>
+                                    <span class="value" id="pressure">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sun-times">
+                            <div class="sun-item">
+                                <i class="ri-sun-line"></i>
+                                <div>
+                                    <span class="label">Sunrise</span>
+                                    <span class="value" id="sunriseTime">--</span>
+                                </div>
+                            </div>
+                            <div class="sun-item">
+                                <i class="ri-moon-clear-line"></i>
+                                <div>
+                                    <span class="label">Sunset</span>
+                                    <span class="value" id="sunsetTime">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Forecast, Visuals & History -->
+                <div class="forecast-section">
+                    <!-- Data Visualization -->
+                    <div class="chart-container glass-panel">
+                        <div class="section-title">
+                            <h3>Temperature Trend</h3>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="tempChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 5-Day Future Forecast -->
+                    <div class="future-forecast glass-panel">
+                        <div class="section-title">
+                            <h3>5-Day Forecast</h3>
+                        </div>
+                        <div class="forecast-grid" id="forecastGrid">
+                            <!-- Cards injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Previous Weather (Simulated) -->
+                    <div class="previous-weather glass-panel">
+                        <div class="section-title">
+                            <h3>Previous Weather</h3>
+                        </div>
+                        <div class="previous-grid" id="previousGrid">
+                            <!-- Cards injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
